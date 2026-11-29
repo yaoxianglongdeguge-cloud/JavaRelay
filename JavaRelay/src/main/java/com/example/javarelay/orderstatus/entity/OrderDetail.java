@@ -28,6 +28,12 @@ public class OrderDetail {
     private RouteInfo routeInfo;
 
 
+    private Long routeId;
+
+    private BigDecimal distanceKm;
+
+    private Integer durationMin;
+
     private BigDecimal estimatedPrice;
     private BigDecimal actualPrice;
 

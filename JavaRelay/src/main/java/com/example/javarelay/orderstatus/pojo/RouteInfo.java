@@ -13,6 +13,8 @@ public class RouteInfo {
     private BigDecimal endLat;
     private String endAddress;
 
+    private Long routeId;
+
     private BigDecimal distanceKm;
     private Integer durationMinutes;
     private String polyline;

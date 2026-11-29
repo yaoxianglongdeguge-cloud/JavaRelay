@@ -10,8 +10,7 @@ public interface OrderService {
     Result createAndInsertOrder(PassengerDto passengerDto);
 
     boolean dispatchOrder(Long orderId, Long passengerId, Long driverId);
-
-    boolean saveRouteAndPrice(Long orderId, Long driverId, BigDecimal estimatedPrice, String routeSnapshot);
+    boolean saveRouteAndPrice(Long orderId, Long driverId, Long routeId, BigDecimal distanceKm, Integer durationMinutes);
 
     boolean receiveOrder(Long orderId, Long passengerId, Long driverId);
 

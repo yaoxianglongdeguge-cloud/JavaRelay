@@ -17,11 +17,16 @@ public interface OrderDetailMapper extends BaseMapper<OrderDetail> {
             "#{espriceType}, #{driverType}, #{passengerType}, #{pathType}, NOW(), NOW())")
     int insertDetail(OrderDetail detail);
 
-    @Update("UPDATE order_detail SET route_snapshot = #{routeSnapshot}, estimated_price = #{estimatedPrice}, " +
-            "update_time = NOW() WHERE order_id = #{orderId}")
-    int markRouteAndPrice(@Param("orderId") Long orderId,
-                          @Param("estimatedPrice") BigDecimal estimatedPrice,
-                          @Param("routeSnapshot") String routeSnapshot);
+    @Update("UPDATE order_detail SET route_id = #{routeId}, distance_km = #{distanceKm}, " +
+            "duration_min = #{durationMinutes}, update_time = NOW() WHERE order_id = #{orderId}")
+    int markRoute(@Param("orderId") Long orderId,
+                  @Param("routeId") Long routeId,
+                  @Param("distanceKm") BigDecimal distanceKm,
+                  @Param("durationMinutes") Integer durationMinutes);
+
+    @Update("UPDATE order_detail SET estimated_price = #{estimatedPrice}, update_time = NOW() " +
+            "WHERE order_id = #{orderId}")
+    int markPrice(@Param("orderId") Long orderId, @Param("estimatedPrice") BigDecimal estimatedPrice);
 
     @Update("UPDATE order_detail SET actual_price = #{actualPrice}, update_time = NOW() WHERE order_id = #{orderId}")
     int markSettled(@Param("orderId") Long orderId, @Param("actualPrice") BigDecimal actualPrice);

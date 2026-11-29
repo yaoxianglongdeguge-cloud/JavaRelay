@@ -18,6 +18,7 @@ import com.example.javarelay.orderstatus.dto.PassengerDto;
 import com.example.javarelay.orderstatus.exception.StatusChangeException;
 import com.example.javarelay.orderstatus.pojo.RouteInfo;
 import com.example.javarelay.orderstatus.service.OrderService;
+import com.example.javarelay.price.service.PriceService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
@@ -46,6 +47,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     OrderNodeMapper orderNodeMapper;
+
+    @Autowired
+    PriceService priceService;
 
     private enum NodeResult {
         EXECUTED, ALREADY_DONE, NOT_READY
@@ -169,8 +173,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveRouteAndPrice(Long orderId, Long driverId,
-                                     BigDecimal estimatedPrice, String routeSnapshot) {
+    public boolean saveRouteAndPrice(Long orderId, Long driverId, Long routeId,
+                                     BigDecimal distanceKm, Integer durationMinutes) {
 
         NodeResult r = advance(orderId, OrderNode.ROUTE_PRICE);
         if (r == NodeResult.NOT_READY) {
@@ -180,7 +184,16 @@ public class OrderServiceImpl implements OrderService {
             return true;
         }
 
-        orderDetailMapper.markRouteAndPrice(orderId, estimatedPrice, routeSnapshot);
+        orderDetailMapper.markRoute(orderId, routeId, distanceKm, durationMinutes);
+
+        // 路线落库后再从库里读距离/时长算价
+        BigDecimal estimatedPrice = priceService.preCompute(orderId);
+
+        if (estimatedPrice == null) {
+            throw new StatusChangeException("PRICE_COMPUTE_FAIL");
+        }
+
+        orderDetailMapper.markPrice(orderId, estimatedPrice);
 
         return true;
     }

@@ -15,6 +15,7 @@ import com.example.javarelay.orderstatus.service.OrderService;
 import com.example.javarelay.orderstatus.service.StrategysService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
+import com.example.javarelay.price.service.PriceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,9 @@ public class DriverOperateServiceImpl implements DriverOperateService {
 
     @Autowired
     StrategysService strategysService;
+
+    @Autowired
+    PriceService priceService;
 
     @Autowired
     InformService informService;
@@ -164,7 +168,7 @@ public class DriverOperateServiceImpl implements DriverOperateService {
                 InformTypeEnum.STATUS_CONFIRM.getCode(),"已结束");
 
         //计算金额
-        strategysService.ComputeMoney(orderId);
+        priceService.requestSettle(orderId);
 
 
         return Result.success("订单已结束");

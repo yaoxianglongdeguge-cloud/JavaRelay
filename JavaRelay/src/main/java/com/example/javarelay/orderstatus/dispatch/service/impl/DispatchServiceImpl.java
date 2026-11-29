@@ -159,16 +159,7 @@ public class DispatchServiceImpl implements DispatchService {
         routeInfo.setStartAddress(base.getStartAddress());
         routeInfo.setEndAddress(base.getEndAddress());
 
-        Result resultPreMoney = strategysService.preComputeMoney(orderId);
-        BigDecimal preMoney = resultPreMoney == null ? null : (BigDecimal) resultPreMoney.getData();
-
-        if (preMoney == null) {
-            data.setFailReason("预估价计算失败");
-            return data;
-        }
-
         data.setRoute(routeInfo);
-        data.setEstimatedPrice(preMoney);
 
         return data;
     }
@@ -235,8 +226,10 @@ public class DispatchServiceImpl implements DispatchService {
             return Result.fail("订单没有司机");
         }
 
-        if (!orderService.saveRouteAndPrice(orderId, order.getDriverId(),
-                data.getEstimatedPrice(), JSON.toJSONString(data.getRoute()))) {
+        RouteInfo route = data.getRoute();
+
+        if (!orderService.saveRouteAndPrice(orderId, order.getDriverId(), route.getRouteId(),
+                route.getDistanceKm(), route.getDurationMinutes())) {
             return Result.success("路线已由其他链路写入，跳过");
         }
 

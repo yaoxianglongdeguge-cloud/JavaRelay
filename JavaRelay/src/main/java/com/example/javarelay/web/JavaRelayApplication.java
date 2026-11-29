@@ -10,7 +10,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @MapperScan({
         "com.example.javarelay.data.mapper",
         "com.example.javarelay.orderstatus.mapper",
-        "com.example.javarelay.orderstatus.node"
+        "com.example.javarelay.orderstatus.node",
+        "com.example.javarelay.route.mapper"
 })
 public class JavaRelayApplication {
 
