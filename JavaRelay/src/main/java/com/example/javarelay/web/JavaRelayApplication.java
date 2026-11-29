@@ -11,7 +11,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.example.javarelay.data.mapper",
         "com.example.javarelay.orderstatus.mapper",
         "com.example.javarelay.orderstatus.node",
-        "com.example.javarelay.orderstatus.route.mapper"
+        "com.example.javarelay.datamanage.route.mapper",
+        "com.example.javarelay.datamanage.mapper"
 })
 public class JavaRelayApplication {
 

@@ -154,6 +154,22 @@ public class DriverGeoServiceImpl implements DriverGeoService {
         }
     }
 
+    @Override
+    public Point getPosition(Long driverId) {
+
+        if (driverId == null) {
+            return null;
+        }
+
+        List<Point> points = redisTemplate.opsForGeo()
+                .position(RedisPefix.DRIVER_GEO, String.valueOf(driverId));
+
+        if (points == null || points.isEmpty()) {
+            return null;
+        }
+        return points.get(0);
+    }
+
     private static boolean isValidLng(double lng) {
         return lng >= MIN_LNG && lng <= MAX_LNG;
     }

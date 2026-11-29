@@ -63,6 +63,29 @@ public class RouteService {
         }
     }
 
+    // 只查缓存，未命中就调高德但不落库。
+    // 司机位置一直在变，每次都落库会把 route 表撑爆。
+    public Route resolveTransient(BigDecimal startLng, BigDecimal startLat,
+                                  BigDecimal endLng, BigDecimal endLat) {
+
+        if (startLng == null || startLat == null || endLng == null || endLat == null) {
+            return null;
+        }
+
+        BigDecimal sLng = quantize(startLng);
+        BigDecimal sLat = quantize(startLat);
+        BigDecimal eLng = quantize(endLng);
+        BigDecimal eLat = quantize(endLat);
+
+        Route cached = routeMapper.selectByCoords(sLng, sLat, eLng, eLat);
+
+        if (cached != null) {
+            return cached;
+        }
+
+        return routeProvider.fetch(sLng, sLat, eLng, eLat);
+    }
+
     private BigDecimal quantize(BigDecimal value) {
         return value.setScale(SCALE, RoundingMode.HALF_UP);
     }

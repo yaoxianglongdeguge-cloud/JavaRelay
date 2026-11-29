@@ -11,9 +11,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 司机位置上报入口。司机端建议 3 秒一次。
- */
+
 @RestController
 public class DriverGeoController {
 
