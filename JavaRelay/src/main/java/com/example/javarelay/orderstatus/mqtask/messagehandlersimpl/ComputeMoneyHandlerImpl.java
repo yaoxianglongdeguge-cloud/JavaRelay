@@ -3,7 +3,7 @@ package com.example.javarelay.orderstatus.mqtask.messagehandlersimpl;
 import com.alibaba.fastjson2.JSON;
 import com.example.javarelay.orderstatus.mqtask.messagecells.ComputeMoneyMessage;
 import com.example.javarelay.orderstatus.service.OrderService;
-import com.example.javarelay.price.service.PriceService;
+import com.example.javarelay.orderstatus.price.service.PriceService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;

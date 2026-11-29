@@ -7,7 +7,7 @@ import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.mqtask.mes
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.pojo.DriverMatchJob;
 import com.example.javarelay.orderstatus.entity.OrderDetail;
 import com.example.javarelay.orderstatus.mapper.OrderDetailMapper;
-import com.example.javarelay.orderstatus.pojo.RouteInfo;
+import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
@@ -45,7 +45,7 @@ public class DriverMatchHandlerImpl implements RocketMQListener<String> {
 
         OrderDetail detail = orderDetailMapper.selectByOrderId(orderId);
 
-        RouteInfo route = detail == null ? null : detail.deserializeRouteInfo();
+        OrderRouteInfo route = detail == null ? null : detail.deserializeRouteInfo();
 
         if (route == null || route.getStartLng() == null || route.getStartLat() == null) {
             log.warn("订单 {} 缺少起点，无法派司机", orderId);

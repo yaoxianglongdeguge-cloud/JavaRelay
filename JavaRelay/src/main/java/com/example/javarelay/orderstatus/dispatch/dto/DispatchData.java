@@ -1,6 +1,6 @@
 package com.example.javarelay.orderstatus.dispatch.dto;
 
-import com.example.javarelay.orderstatus.pojo.RouteInfo;
+import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -10,7 +10,7 @@ public class DispatchData {
 
     private Long driverId;
 
-    private RouteInfo route;
+    private OrderRouteInfo route;
 
     private BigDecimal estimatedPrice;
 

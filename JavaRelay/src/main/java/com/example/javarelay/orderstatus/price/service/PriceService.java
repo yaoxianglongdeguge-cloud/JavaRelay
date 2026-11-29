@@ -1,9 +1,9 @@
-package com.example.javarelay.price.service;
+package com.example.javarelay.orderstatus.price.service;
 
 import com.example.javarelay.orderstatus.entity.OrderDetail;
 import com.example.javarelay.orderstatus.mapper.OrderDetailMapper;
 import com.example.javarelay.orderstatus.mqtask.messagecells.ComputeMoneyMessage;
-import com.example.javarelay.price.PriceConstants;
+import com.example.javarelay.orderstatus.price.PriceConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;

@@ -4,7 +4,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-public class RouteInfo {
+public class OrderRouteInfo {
     private BigDecimal startLng;
     private BigDecimal startLat;
     private String startAddress;

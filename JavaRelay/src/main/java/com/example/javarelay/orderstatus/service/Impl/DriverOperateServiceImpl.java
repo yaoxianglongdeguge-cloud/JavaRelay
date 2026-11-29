@@ -12,10 +12,9 @@ import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.ReDispatch
 import com.example.javarelay.orderstatus.service.DriverOperateService;
 import com.example.javarelay.userinform.service.InformService;
 import com.example.javarelay.orderstatus.service.OrderService;
-import com.example.javarelay.orderstatus.service.StrategysService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
-import com.example.javarelay.price.service.PriceService;
+import com.example.javarelay.orderstatus.price.service.PriceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -30,9 +29,6 @@ public class DriverOperateServiceImpl implements DriverOperateService {
 
     @Autowired
     OrderService orderService;
-
-    @Autowired
-    StrategysService strategysService;
 
     @Autowired
     PriceService priceService;

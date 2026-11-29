@@ -1,6 +1,6 @@
-package com.example.javarelay.route.mapper;
+package com.example.javarelay.datamanage.route.mapper;
 
-import com.example.javarelay.route.entity.Route;
+import com.example.javarelay.datamanage.route.entity.Route;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;

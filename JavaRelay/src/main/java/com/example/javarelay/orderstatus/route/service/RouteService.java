@@ -1,8 +1,8 @@
-package com.example.javarelay.route.service;
+package com.example.javarelay.orderstatus.route.service;
 
-import com.example.javarelay.route.entity.Route;
-import com.example.javarelay.route.mapper.RouteMapper;
-import com.example.javarelay.route.provider.RouteProvider;
+import com.example.javarelay.datamanage.route.entity.Route;
+import com.example.javarelay.datamanage.route.mapper.RouteMapper;
+import com.example.javarelay.datamanage.route.provider.RouteProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;

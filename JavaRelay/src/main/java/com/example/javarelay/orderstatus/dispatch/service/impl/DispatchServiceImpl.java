@@ -1,7 +1,9 @@
 package com.example.javarelay.orderstatus.dispatch.service.impl;
 
-import com.alibaba.fastjson2.JSON;
+import com.example.javarelay.data.entity.ServiceArea;
+import com.example.javarelay.datamanage.service.ServeAreaService;
 import com.example.javarelay.dto.Result;
+import com.example.javarelay.infra.GeoUtil;
 import com.example.javarelay.infra.redis.RedisUtil;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
@@ -14,17 +16,16 @@ import com.example.javarelay.orderstatus.entity.OrderDetail;
 import com.example.javarelay.orderstatus.exception.StatusChangeException;
 import com.example.javarelay.orderstatus.mapper.OrderDetailMapper;
 import com.example.javarelay.orderstatus.mapper.OrderMapper;
-import com.example.javarelay.orderstatus.pojo.RouteInfo;
+import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import com.example.javarelay.orderstatus.service.OrderService;
-import com.example.javarelay.orderstatus.service.StrategysService;
+import com.example.javarelay.datamanage.route.entity.Route;
+import com.example.javarelay.orderstatus.route.service.RouteService;
 import com.example.javarelay.userinform.constants.InformTypeEnum;
 import com.example.javarelay.userinform.service.InformService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
 
 @Slf4j
 @Service
@@ -40,7 +41,10 @@ public class DispatchServiceImpl implements DispatchService {
     OrderService orderService;
 
     @Autowired
-    StrategysService strategysService;
+    ServeAreaService serveAreaService;
+
+    @Autowired
+    RouteService routeService;
 
     @Autowired
     InformService informService;
@@ -87,13 +91,41 @@ public class DispatchServiceImpl implements DispatchService {
             return data;
         }
 
-        Result result = strategysService.findPassengerByStrategy(orderId);
+        String reason = checkServiceArea(orderDetailMapper.selectByOrderId(orderId));
 
-        if (result == null || result.getCode() != 200) {
-            data.setFailReason("用户不符合打车条件");
+        if (reason != null) {
+            data.setFailReason(reason);
         }
 
         return data;
+    }
+
+    // 起点必须在服务区内
+    private String checkServiceArea(OrderDetail orderDetail) {
+
+        OrderRouteInfo route = orderDetail == null ? null : orderDetail.deserializeRouteInfo();
+
+        if (route == null || route.getStartLng() == null || route.getStartLat() == null) {
+            return "路线快照缺失";
+        }
+
+        Result areaResult = serveAreaService.getServeArea(route.getStartAddress());
+
+        if (areaResult == null || areaResult.getCode() != 200 || areaResult.getData() == null) {
+            return "不在服务范围内";
+        }
+
+        ServiceArea area = (ServiceArea) areaResult.getData();
+
+        double distance = GeoUtil.getDistance(
+                route.getStartLng().doubleValue(), route.getStartLat().doubleValue(),
+                area.getCenterLng().doubleValue(), area.getCenterLat().doubleValue());
+
+        if (distance > area.getRadius()) {
+            return "不在服务范围内";
+        }
+
+        return null;
     }
 
     private DispatchData prepareDriver(Long orderId, Long passengerId) {
@@ -140,26 +172,31 @@ public class DispatchServiceImpl implements DispatchService {
             return null;
         }
 
-        RouteInfo base = orderDetail.deserializeRouteInfo();
+        OrderRouteInfo base = orderDetail.deserializeRouteInfo();
 
         if (base == null) {
             data.setFailReason("路线快照缺失");
             return data;
         }
 
-        Result resultPath = strategysService.findPathByStrategy(orderId);
+        Route route = routeService.resolve(base.getStartLng(), base.getStartLat(),
+                base.getEndLng(), base.getEndLat());
 
-        if (resultPath == null || resultPath.getCode() != 200) {
-            data.setFailReason("路线计算失败");
+        if (route == null) {
+            data.setFailReason("没有这条路线");
             return data;
         }
 
-        RouteInfo routeInfo = (RouteInfo) resultPath.getData();
-        routeInfo.setStartAndEnd(base.getStartLng(), base.getStartLat(), base.getEndLng(), base.getEndLat());
-        routeInfo.setStartAddress(base.getStartAddress());
-        routeInfo.setEndAddress(base.getEndAddress());
+        OrderRouteInfo orderRouteInfo = new OrderRouteInfo();
+        orderRouteInfo.setRouteId(route.getId());
+        orderRouteInfo.setStartAndEnd(base.getStartLng(), base.getStartLat(), base.getEndLng(), base.getEndLat());
+        orderRouteInfo.setStartAddress(base.getStartAddress());
+        orderRouteInfo.setEndAddress(base.getEndAddress());
+        orderRouteInfo.setDistanceKm(route.getDistanceKm());
+        orderRouteInfo.setDurationMinutes(route.getDurationMin());
+        orderRouteInfo.setPolyline(route.getPolyline());
 
-        data.setRoute(routeInfo);
+        data.setRoute(orderRouteInfo);
 
         return data;
     }
@@ -226,7 +263,7 @@ public class DispatchServiceImpl implements DispatchService {
             return Result.fail("订单没有司机");
         }
 
-        RouteInfo route = data.getRoute();
+        OrderRouteInfo route = data.getRoute();
 
         if (!orderService.saveRouteAndPrice(orderId, order.getDriverId(), route.getRouteId(),
                 route.getDistanceKm(), route.getDurationMinutes())) {

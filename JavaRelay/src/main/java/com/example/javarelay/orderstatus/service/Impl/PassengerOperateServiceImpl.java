@@ -13,11 +13,10 @@ import com.example.javarelay.userinform.service.InformService;
 import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.DispatchMessage;
 import com.example.javarelay.orderstatus.service.OrderService;
 import com.example.javarelay.orderstatus.service.PassengerOperateService;
-import com.example.javarelay.orderstatus.service.StrategysService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
 import lombok.extern.slf4j.Slf4j;
-import com.example.javarelay.price.service.PriceService;
+import com.example.javarelay.orderstatus.price.service.PriceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEventPublisher;
@@ -36,9 +35,6 @@ public class PassengerOperateServiceImpl implements PassengerOperateService {
 
     @Autowired
     OrderService orderService;
-
-    @Autowired
-    StrategysService strategysService;
 
     @Autowired
     PriceService priceService;

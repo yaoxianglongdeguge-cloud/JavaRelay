@@ -1,6 +1,6 @@
-package com.example.javarelay.route.provider;
+package com.example.javarelay.datamanage.route.provider;
 
-import com.example.javarelay.route.entity.Route;
+import com.example.javarelay.datamanage.route.entity.Route;
 
 import java.math.BigDecimal;
 

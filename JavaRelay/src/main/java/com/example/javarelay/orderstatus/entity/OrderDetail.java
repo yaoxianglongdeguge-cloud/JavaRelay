@@ -2,7 +2,7 @@ package com.example.javarelay.orderstatus.entity;
 
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.example.javarelay.orderstatus.pojo.RouteInfo;
+import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import com.alibaba.fastjson2.JSON;
@@ -25,7 +25,7 @@ public class OrderDetail {
 
 
     @TableField(exist = false)
-    private RouteInfo routeInfo;
+    private OrderRouteInfo routeInfo;
 
 
     private Long routeId;
@@ -55,16 +55,16 @@ public class OrderDetail {
     }
 
 
-    public void serializeRouteInfo(RouteInfo info) {
+    public void serializeRouteInfo(OrderRouteInfo info) {
         if (info != null) {
             this.routeInfo = info;
             this.routeSnapshot = JSON.toJSONString(info);
         }
     }
 
-    public RouteInfo deserializeRouteInfo() {
+    public OrderRouteInfo deserializeRouteInfo() {
         if (this.routeSnapshot != null && !this.routeSnapshot.isEmpty()) {
-            this.routeInfo = JSON.parseObject(this.routeSnapshot, RouteInfo.class);
+            this.routeInfo = JSON.parseObject(this.routeSnapshot, OrderRouteInfo.class);
         }
         return this.routeInfo;
     }

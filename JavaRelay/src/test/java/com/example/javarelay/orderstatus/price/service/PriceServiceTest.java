@@ -1,5 +1,6 @@
-package com.example.javarelay.price.service;
+package com.example.javarelay.orderstatus.price.service;
 
+import com.example.javarelay.orderstatus.price.service.PriceService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

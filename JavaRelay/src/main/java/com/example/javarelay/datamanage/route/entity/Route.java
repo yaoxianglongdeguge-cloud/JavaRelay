@@ -1,4 +1,4 @@
-package com.example.javarelay.route.entity;
+package com.example.javarelay.datamanage.route.entity;
 
 import lombok.Data;
 

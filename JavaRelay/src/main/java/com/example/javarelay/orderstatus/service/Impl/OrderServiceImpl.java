@@ -16,9 +16,9 @@ import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
 import com.example.javarelay.orderstatus.node.OrderNode;
 import com.example.javarelay.orderstatus.dto.PassengerDto;
 import com.example.javarelay.orderstatus.exception.StatusChangeException;
-import com.example.javarelay.orderstatus.pojo.RouteInfo;
+import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import com.example.javarelay.orderstatus.service.OrderService;
-import com.example.javarelay.price.service.PriceService;
+import com.example.javarelay.orderstatus.price.service.PriceService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
@@ -124,7 +124,7 @@ public class OrderServiceImpl implements OrderService {
         detail.setPassengerType(StrategyTypeConfig.PASSENGER_SELECT_TYPE);
         detail.setPathType(StrategyTypeConfig.PATH_SELECT_TYPE);
 
-        RouteInfo route = new RouteInfo();
+        OrderRouteInfo route = new OrderRouteInfo();
         route.setStartAndEnd(passengerDto.getStartLng(), passengerDto.getStartLat(),
                 passengerDto.getEndLng(), passengerDto.getEndLat());
         route.setStartAddress(passengerDto.getStartAddress());

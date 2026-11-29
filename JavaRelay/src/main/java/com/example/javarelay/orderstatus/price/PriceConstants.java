@@ -1,4 +1,4 @@
-package com.example.javarelay.price;
+package com.example.javarelay.orderstatus.price;
 
 import java.math.BigDecimal;
 

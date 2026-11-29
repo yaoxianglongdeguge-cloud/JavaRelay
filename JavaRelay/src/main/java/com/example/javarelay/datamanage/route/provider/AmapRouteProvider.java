@@ -1,9 +1,9 @@
-package com.example.javarelay.route.provider;
+package com.example.javarelay.datamanage.route.provider;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.example.javarelay.route.entity.Route;
+import com.example.javarelay.datamanage.route.entity.Route;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
