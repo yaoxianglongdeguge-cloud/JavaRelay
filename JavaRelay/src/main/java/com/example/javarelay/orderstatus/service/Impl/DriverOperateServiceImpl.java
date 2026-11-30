@@ -15,6 +15,8 @@ import com.example.javarelay.orderstatus.service.OrderService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
 import com.example.javarelay.orderstatus.price.service.PriceService;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.dipatcher.DriverDispatcher;
+import com.example.javarelay.orderstatus.dispatch.record.DispatchRecordEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,9 @@ public class DriverOperateServiceImpl implements DriverOperateService {
 
     @Autowired
     InformService informService;
+
+    @Autowired
+    DriverDispatcher driverDispatcher;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
@@ -235,6 +240,15 @@ public class DriverOperateServiceImpl implements DriverOperateService {
 
         Long orderId = order.getId();
         Long passengerId = order.getPassengerId();
+
+        // 拒单后写回避：这个乘客短期内不再派给这个司机，否则下一批又会派回来
+        driverDispatcher.markAvoid(passengerId, driverId);
+
+        // 埋点：从派出到拒单用了多久
+        long waitMs = order.getUpdateTime() == null ? 0
+                : System.currentTimeMillis() - java.sql.Timestamp.valueOf(order.getUpdateTime()).getTime();
+
+        eventPublisher.publishEvent(DispatchRecordEvent.rejected(orderId, driverId, (int) waitMs));
 
         eventPublisher.publishEvent(new ReDispatchMessage(orderId, passengerId,
                 OrderOperatorEnum.DRIVER.getCode()));

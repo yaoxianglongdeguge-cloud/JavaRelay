@@ -221,8 +221,20 @@ public class DispatchServiceImpl implements DispatchService {
 
     private Result commitDriver(Long orderId, Long passengerId, DispatchData data) {
 
-        if (data == null || data.getFailReason() != null) {
-            return Result.fail(data == null ? "没有派单数据" : data.getFailReason());
+        if (data == null) {
+            return Result.fail("没有派单数据");
+        }
+
+        // 派单引擎统一负责写库：包括"没匹配到司机"这种失败
+        if (data.getFailReason() != null) {
+            boolean canceled = orderService.cancelOrder(orderId, passengerId,
+                    OrderStatusEnum.WAITING_DISPATCH.getCode(), null,
+                    OrderOperatorEnum.SYSTEM.getCode(), data.getFailReason());
+            if (canceled) {
+                informService.informPassenger(orderId, null, passengerId,
+                        InformTypeEnum.STATUS_CONFIRM.getCode(), "订单已取消：" + data.getFailReason());
+            }
+            return Result.fail(data.getFailReason());
         }
 
         Long driverId = data.getDriverId();

@@ -19,4 +19,7 @@ public final class DriverMatchConstants {
 
     // 单个订单最多取多少个附近司机
     public static final int CANDIDATE_LIMIT = 200;
+
+    // 司机拒单后，该乘客在这段时间内不再派给他
+    public static final long AVOID_TTL_MS = 5 * 60 * 1000L;
 }
