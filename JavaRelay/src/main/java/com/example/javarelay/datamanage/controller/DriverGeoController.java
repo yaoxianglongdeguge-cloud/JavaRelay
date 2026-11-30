@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-
+/**
+ * 司机位置上报入口。司机端建议 3 秒一次。
+ */
 @RestController
 public class DriverGeoController {
 
@@ -19,6 +21,12 @@ public class DriverGeoController {
     DriverGeoService driverGeoService;
 
     @SentinelResource(value = "driver:location", blockHandler = "locationBlocked")
+    // 主动下线：清掉 GEO 成员和心跳，否则司机会永久留在候选池里
+    @PostMapping("/driver/offline")
+    public Result offline(@RequestAttribute("userId") Long driverId) {
+        return driverGeoService.remove(driverId);
+    }
+
     @PostMapping("/driver/location")
     public Result report(@RequestAttribute("userId") Long driverId,
                          @RequestBody DriverGeoDto dto) {

@@ -1,5 +1,6 @@
 package com.example.javarelay.datamanage.service;
 
+import com.example.javarelay.datamanage.dto.DriverLocationView;
 import com.example.javarelay.datamanage.dto.OrderView;
 import com.example.javarelay.datamanage.dto.PickupRouteView;
 
@@ -23,4 +24,7 @@ public interface OrderQueryService {
 
     // 乘客视角看司机 -> 上车点
     PickupRouteView pickupRouteForPassenger(Long passengerId);
+
+    // 只看司机当前在哪（纯 Redis，不调高德），用于前端让司机点在路线上动
+    DriverLocationView driverLocationForPassenger(Long passengerId);
 }

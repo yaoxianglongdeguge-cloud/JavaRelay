@@ -1,5 +1,6 @@
 package com.example.javarelay.datamanage.service.impl;
 
+import com.example.javarelay.datamanage.dto.DriverLocationView;
 import com.example.javarelay.datamanage.dto.OrderView;
 import com.example.javarelay.datamanage.dto.PickupRouteView;
 import com.example.javarelay.datamanage.service.DriverGeoService;
@@ -80,6 +81,29 @@ public class OrderQueryServiceImpl implements OrderQueryService {
     @Override
     public PickupRouteView pickupRouteForPassenger(Long passengerId) {
         return pickup(orderQueryMapper.selectActiveByPassenger(passengerId));
+    }
+
+    @Override
+    public DriverLocationView driverLocationForPassenger(Long passengerId) {
+
+        Order order = orderQueryMapper.selectActiveByPassenger(passengerId);
+
+        if (order == null || order.getDriverId() == null) {
+            return null;
+        }
+
+        Point position = driverGeoService.getPosition(order.getDriverId());
+
+        if (position == null) {
+            return null;
+        }
+
+        DriverLocationView view = new DriverLocationView();
+        view.setOrderId(order.getId());
+        view.setDriverId(order.getDriverId());
+        view.setLng(BigDecimal.valueOf(position.getX()));
+        view.setLat(BigDecimal.valueOf(position.getY()));
+        return view;
     }
 
     // 司机位置（GEO） -> 订单起点
