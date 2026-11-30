@@ -22,4 +22,8 @@ public final class DriverMatchConstants {
 
     // 司机拒单后，该乘客在这段时间内不再派给他
     public static final long AVOID_TTL_MS = 5 * 60 * 1000L;
+
+    // 派单落库遇到暂时性失败（司机被占用等）时最多重试几次
+    // 每轮重试间隔约等于引擎的 500ms 批处理周期
+    public static final int MAX_RETRY = 6;
 }

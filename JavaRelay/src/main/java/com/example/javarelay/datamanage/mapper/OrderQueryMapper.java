@@ -34,4 +34,16 @@ public interface OrderQueryMapper {
 
     @Select("SELECT * FROM route WHERE id = #{routeId}")
     Route selectRoute(@Param("routeId") Long routeId);
+
+    // 批量查详情：列表场景用，避免逐条查询
+    @Select("<script>SELECT * FROM order_detail WHERE order_id IN " +
+            "<foreach item='id' collection='orderIds' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<OrderDetail> selectDetailByOrderIds(@Param("orderIds") List<Long> orderIds);
+
+    // 批量查路线
+    @Select("<script>SELECT * FROM route WHERE id IN " +
+            "<foreach item='id' collection='routeIds' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<Route> selectRouteByIds(@Param("routeIds") List<Long> routeIds);
 }

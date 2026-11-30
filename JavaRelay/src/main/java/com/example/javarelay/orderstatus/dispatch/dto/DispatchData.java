@@ -16,4 +16,7 @@ public class DispatchData {
 
     // 非空表示这个环节失败
     private String failReason;
+
+    // 失败是否值得重试：司机被占用这类暂时性失败为 true，订单状态已变为 false
+    private boolean retryable;
 }

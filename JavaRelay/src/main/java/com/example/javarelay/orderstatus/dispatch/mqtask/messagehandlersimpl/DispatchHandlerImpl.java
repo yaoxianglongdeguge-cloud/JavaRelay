@@ -2,6 +2,7 @@ package com.example.javarelay.orderstatus.dispatch.mqtask.messagehandlersimpl;
 
 import com.alibaba.fastjson2.JSON;
 import com.example.javarelay.dto.Result;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.dto.DispatchData;
 import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.DispatchMessage;
 import com.example.javarelay.orderstatus.dispatch.service.DispatchService;
@@ -63,7 +64,7 @@ public class DispatchHandlerImpl implements RocketMQListener<String> {
         }
 
         eventPublisher.publishEvent(
-                new DispatchMessage(orderId, passengerId, msg.getStep(), true, data));
+                new DispatchMessage(orderId, passengerId, msg.getStep(), true, data, msg.getRetry()));
     }
 
     // 处理后：只写库
@@ -82,8 +83,7 @@ public class DispatchHandlerImpl implements RocketMQListener<String> {
         }
 
         if (result == null || result.getCode() != 200) {
-            log.warn("环节落库未通过 orderId={} step={} reason={}", orderId, msg.getStep(),
-                    result == null ? "null" : result.getMessage());
+            retry(msg, result == null ? "null" : result.getMessage());
             return;
         }
 
@@ -97,4 +97,36 @@ public class DispatchHandlerImpl implements RocketMQListener<String> {
 
         eventPublisher.publishEvent(new DispatchMessage(orderId, passengerId, next));
     }
-}
+
+    // 落库失败后的处理：暂时性失败重新入队，其余直接放弃
+    private void retry(DispatchMessage.msg msg, String reason) {
+
+        Long orderId = msg.getOrderId();
+        DispatchData data = msg.getData();
+
+        // 只有派单环节、且属于暂时性失败才重试
+        if (msg.getStep() != DispatchMessage.Step.DRIVER || data == null || !data.isRetryable()) {
+            log.warn("环节落库未通过 orderId={} step={} reason={}", orderId, msg.getStep(), reason);
+            return;
+        }
+
+        Long driverId = data.getDriverId();
+
+        if (msg.getRetry() >= DriverMatchConstants.MAX_RETRY) {
+            log.warn("派单重试次数用尽，按无可用司机处理 orderId={} driverId={} retry={} reason={}",
+                    orderId, driverId, msg.getRetry(), reason);
+            // 走"没匹配到司机"的收尾：取消订单并告知乘客
+            DispatchData giveUp = new DispatchData();
+            giveUp.setFailReason("附近暂无可用司机");
+            eventPublisher.publishEvent(new DispatchMessage(orderId, msg.getPassengerId(),
+                    DispatchMessage.Step.DRIVER, true, giveUp, msg.getRetry()));
+            return;
+        }
+
+        log.info("派单失败，重新入队 orderId={} driverId={} retry={} reason={}",
+                orderId, driverId, msg.getRetry() + 1, reason);
+
+        // 回到处理前阶段，重新找候选司机；下一轮引擎批次（约 500ms）会再试
+        eventPublisher.publishEvent(new DispatchMessage(orderId, msg.getPassengerId(),
+                DispatchMessage.Step.DRIVER, false, null, msg.getRetry() + 1));
+    }}

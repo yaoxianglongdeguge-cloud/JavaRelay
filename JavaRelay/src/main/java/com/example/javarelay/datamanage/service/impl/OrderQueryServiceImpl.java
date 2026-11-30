@@ -18,9 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -60,12 +61,8 @@ public class OrderQueryServiceImpl implements OrderQueryService {
         int size = limit <= 0 ? 20 : Math.min(limit, MAX_LIMIT);
 
         List<Order> orders = orderQueryMapper.selectHistoryByPassenger(passengerId, size);
-        List<OrderView> views = new ArrayList<>(orders.size());
 
-        for (Order order : orders) {
-            views.add(toView(order));
-        }
-        return views;
+        return toViews(orders);
     }
 
     @Override
@@ -82,11 +79,7 @@ public class OrderQueryServiceImpl implements OrderQueryService {
 
         int size = limit <= 0 ? 20 : Math.min(limit, 100);
 
-        return orderQueryMapper.selectHistoryByDriver(driverId, size)
-                .stream()
-                .map(this::toView)
-                .filter(Objects::nonNull)
-                .toList();
+        return toViews(orderQueryMapper.selectHistoryByDriver(driverId, size));
     }
 
     @Override
@@ -168,6 +161,7 @@ public class OrderQueryServiceImpl implements OrderQueryService {
         return view;
     }
 
+    // 单条查询：当前订单、订单详情用
     private OrderView toView(Order order) {
 
         if (order == null) {
@@ -175,6 +169,60 @@ public class OrderQueryServiceImpl implements OrderQueryService {
         }
 
         OrderDetail detail = orderQueryMapper.selectDetail(order.getId());
+
+        Route route = detail == null || detail.getRouteId() == null
+                ? null
+                : orderQueryMapper.selectRoute(detail.getRouteId());
+
+        return build(order, detail, route);
+    }
+
+    // 列表查询：固定 3 次查询，和条数无关
+    private List<OrderView> toViews(List<Order> orders) {
+
+        if (orders == null || orders.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> orderIds = orders.stream().map(Order::getId).toList();
+
+        Map<Long, OrderDetail> detailMap = orderQueryMapper.selectDetailByOrderIds(orderIds)
+                .stream()
+                .collect(Collectors.toMap(OrderDetail::getOrderId, d -> d, (a, b) -> a));
+
+        List<Long> routeIds = detailMap.values().stream()
+                .map(OrderDetail::getRouteId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        Map<Long, Route> routeMap = routeIds.isEmpty()
+                ? Map.of()
+                : orderQueryMapper.selectRouteByIds(routeIds).stream()
+                        .collect(Collectors.toMap(Route::getId, r -> r, (a, b) -> a));
+
+        return orders.stream()
+                .map(o -> buildFromMap(o, detailMap, routeMap))
+                .toList();
+    }
+
+    private OrderView buildFromMap(Order order, Map<Long, OrderDetail> detailMap, Map<Long, Route> routeMap) {
+
+        OrderDetail detail = detailMap.get(order.getId());
+
+        Route route = detail == null || detail.getRouteId() == null
+                ? null
+                : routeMap.get(detail.getRouteId());
+
+        return build(order, detail, route);
+    }
+
+    // 单条和批量共用同一套赋值逻辑
+    private OrderView build(Order order, OrderDetail detail, Route route) {
+
+        if (order == null) {
+            return null;
+        }
 
         OrderView view = new OrderView();
         view.setOrderId(order.getId());
@@ -189,15 +237,15 @@ public class OrderQueryServiceImpl implements OrderQueryService {
             return view;
         }
 
-        OrderRouteInfo route = detail.deserializeRouteInfo();
+        OrderRouteInfo info = detail.deserializeRouteInfo();
 
-        if (route != null) {
-            view.setStartLng(route.getStartLng());
-            view.setStartLat(route.getStartLat());
-            view.setStartAddress(route.getStartAddress());
-            view.setEndLng(route.getEndLng());
-            view.setEndLat(route.getEndLat());
-            view.setEndAddress(route.getEndAddress());
+        if (info != null) {
+            view.setStartLng(info.getStartLng());
+            view.setStartLat(info.getStartLat());
+            view.setStartAddress(info.getStartAddress());
+            view.setEndLng(info.getEndLng());
+            view.setEndLat(info.getEndLat());
+            view.setEndAddress(info.getEndAddress());
         }
 
         view.setRouteId(detail.getRouteId());
@@ -206,11 +254,8 @@ public class OrderQueryServiceImpl implements OrderQueryService {
         view.setEstimatedPrice(detail.getEstimatedPrice());
         view.setActualPrice(detail.getActualPrice());
 
-        if (detail.getRouteId() != null) {
-            Route r = orderQueryMapper.selectRoute(detail.getRouteId());
-            if (r != null) {
-                view.setPolyline(r.getPolyline());
-            }
+        if (route != null) {
+            view.setPolyline(route.getPolyline());
         }
 
         return view;

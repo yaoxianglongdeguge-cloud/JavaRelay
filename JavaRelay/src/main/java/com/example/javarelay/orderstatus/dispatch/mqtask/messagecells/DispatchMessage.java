@@ -41,6 +41,12 @@ public class DispatchMessage extends MessageCell<DispatchMessage.msg> {
         boolean done;
 
         DispatchData data;
+        // 派单落库失败后的重试次数
+        int retry;
+
+        public msg(Long orderId, Long passengerId, Step step, boolean done, DispatchData data) {
+            this(orderId, passengerId, step, done, data, 0);
+        }
     }
 
     public DispatchMessage() {
@@ -51,7 +57,11 @@ public class DispatchMessage extends MessageCell<DispatchMessage.msg> {
     }
 
     public DispatchMessage(Long orderId, Long passengerId, Step step, boolean done, DispatchData data) {
+        this(orderId, passengerId, step, done, data, 0);
+    }
+
+    public DispatchMessage(Long orderId, Long passengerId, Step step, boolean done, DispatchData data, int retry) {
         this.setTopic(MQConfig.MESSAGE_DISPATCH_TOPIC);
-        this.setMsg(new msg(orderId, passengerId, step, done, data));
+        this.setMsg(new msg(orderId, passengerId, step, done, data, retry));
     }
 }

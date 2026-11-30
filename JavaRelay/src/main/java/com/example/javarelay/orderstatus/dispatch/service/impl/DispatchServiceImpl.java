@@ -244,6 +244,8 @@ public class DispatchServiceImpl implements DispatchService {
         }
 
         if (!redisUtil.tryLockDriver(driverId)) {
+            // 暂时性失败：司机被别的单占着或刚好被巡查覆盖，值得重试
+            data.setRetryable(true);
             return Result.fail("司机已被占用");
         }
 
@@ -253,6 +255,11 @@ public class DispatchServiceImpl implements DispatchService {
             }
         } catch (StatusChangeException e) {
             redisUtil.tryunLockDriver(driverId);
+            // DRIVER_BUSY 是数据库里司机刚好被占，属于暂时性失败
+            // ORDER_CHANGE_FAIL 是订单状态已经变了，重试没有意义
+            if ("DRIVER_BUSY".equals(e.getMessage())) {
+                data.setRetryable(true);
+            }
             return Result.fail("派单状态变更失败: " + e.getMessage());
         } catch (Exception e) {
             redisUtil.tryunLockDriver(driverId);
