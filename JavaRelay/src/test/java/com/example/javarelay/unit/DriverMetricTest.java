@@ -25,7 +25,7 @@ class DriverMetricTest {
     @DisplayName("distance")
     void distanceMetric() {
         DistanceMetric m = new DistanceMetric();
-        m.setMaxDistance(1000);
+        m.getParams().setDistanceMaxMeters(1000);
 
         assertEquals(1.0, m.score(candidate(0, 0)), 1e-9);
         assertEquals(0.5, m.score(candidate(500, 0)), 1e-9);
@@ -38,8 +38,8 @@ class DriverMetricTest {
     @DisplayName("distance weight")
     void distanceWeight() {
         DistanceMetric m = new DistanceMetric();
-        m.setMaxDistance(1000);
-        m.setWeight(2.0);
+        m.getParams().setDistanceMaxMeters(1000);
+        m.getParams().setDistanceWeight(2.0);
 
         assertEquals(1.0, m.score(candidate(500, 0)), 1e-9);
     }
@@ -48,7 +48,7 @@ class DriverMetricTest {
     @DisplayName("idle")
     void idleMetric() {
         IdleMetric m = new IdleMetric();
-        m.setCapMillis(1000);
+        m.getParams().setIdleCapMillis(1000);
 
         assertEquals(0.0, m.score(candidate(0, 0)), 1e-9);
         assertEquals(0.5, m.score(candidate(0, 500)), 1e-9);
@@ -71,8 +71,8 @@ class DriverMetricTest {
     @DisplayName("score")
     void scoreMetric() {
         ScoreMetric m = new ScoreMetric();
-        m.setMinScore(3.0);
-        m.setMaxScore(5.0);
+        m.getParams().setScoreMin(3.0);
+        m.getParams().setScoreMax(5.0);
 
         DriverCandidate c = new DriverCandidate();
 

@@ -127,6 +127,19 @@ public class OrderQueryController {
         return Result.success("查询成功", view);
     }
 
+    @GetMapping("/driver/order/history")
+    public Result driverHistory(@RequestAttribute("userId") Long driverId,
+                                @RequestParam(defaultValue = "20") int limit) {
+
+        java.util.List<com.example.javarelay.datamanage.dto.OrderView> list =
+                orderQueryService.driverHistory(driverId, limit);
+
+        if (list.isEmpty()) {
+            return Result.success("暂无历史订单", list);
+        }
+        return Result.success("查询成功", list);
+    }
+
     @GetMapping("/driver/order/pickup-route")
     public Result driverPickupRoute(@RequestAttribute("userId") Long driverId) {
 

@@ -5,11 +5,10 @@ import com.example.javarelay.datamanage.dto.OrderView;
 import com.example.javarelay.datamanage.dto.PickupRouteView;
 import com.example.javarelay.datamanage.service.DriverGeoService;
 import com.example.javarelay.datamanage.route.entity.Route;
-import com.example.javarelay.orderstatus.route.service.RouteService;
+import com.example.javarelay.datamanage.route.service.RouteService;
 import org.springframework.data.geo.Point;
 import java.math.BigDecimal;
 import com.example.javarelay.datamanage.mapper.OrderQueryMapper;
-import com.example.javarelay.datamanage.route.entity.Route;
 import com.example.javarelay.datamanage.service.OrderQueryService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
 import com.example.javarelay.orderstatus.entity.Order;
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -71,6 +71,22 @@ public class OrderQueryServiceImpl implements OrderQueryService {
     @Override
     public OrderView driverCurrent(Long driverId) {
         return toView(orderQueryMapper.selectActiveByDriver(driverId));
+    }
+
+    @Override
+    public List<OrderView> driverHistory(Long driverId, int limit) {
+
+        if (driverId == null) {
+            return List.of();
+        }
+
+        int size = limit <= 0 ? 20 : Math.min(limit, 100);
+
+        return orderQueryMapper.selectHistoryByDriver(driverId, size)
+                .stream()
+                .map(this::toView)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     @Override

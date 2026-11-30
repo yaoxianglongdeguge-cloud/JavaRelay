@@ -49,10 +49,10 @@ class DriverDispatcherTest {
     void weightMatrix() {
 
         DistanceMetric distanceMetric = new DistanceMetric();
-        distanceMetric.setMaxDistance(1000);
+        distanceMetric.getParams().setDistanceMaxMeters(1000);
 
         IdleMetric idleMetric = new IdleMetric();
-        idleMetric.setCapMillis(1000);
+        idleMetric.getParams().setIdleCapMillis(1000);
 
         List<DriverMatchJob> orders = List.of(
                 order(1, 120.15, 30.28, distanceMetric),
@@ -163,7 +163,7 @@ class DriverDispatcherTest {
         DriverDispatcher task = new DriverDispatcher();
 
         DistanceMetric metric = new DistanceMetric();
-        metric.setMaxDistance(5000);
+        metric.getParams().setDistanceMaxMeters(5000);
 
         List<DriverMatchJob> orders = List.of(order(1, 120.15, 30.28, metric));
         List<DriverCandidate> drivers = List.of(
@@ -189,7 +189,7 @@ class DriverDispatcherTest {
         DriverDispatcher task = new DriverDispatcher();
 
         DistanceMetric metric = new DistanceMetric();
-        metric.setMaxDistance(5000);
+        metric.getParams().setDistanceMaxMeters(5000);
 
         DriverMatchJob mine = order(1, 120.15, 30.28, metric);
         mine.setPassengerId(1L);
@@ -215,7 +215,7 @@ class DriverDispatcherTest {
         DriverDispatcher task = new DriverDispatcher();
 
         DistanceMetric metric = new DistanceMetric();
-        metric.setMaxDistance(5000);
+        metric.getParams().setDistanceMaxMeters(5000);
 
         List<DriverMatchJob> orders = List.of(order(1, 120.15, 30.28, metric));
         List<DriverCandidate> drivers = List.of(driver(101, 120.15, 30.28, 0));
@@ -235,7 +235,7 @@ class DriverDispatcherTest {
         DriverDispatcher task = new DriverDispatcher();
 
         DistanceMetric metric = new DistanceMetric();
-        metric.setMaxDistance(5000);
+        metric.getParams().setDistanceMaxMeters(5000);
 
         List<DriverMatchJob> orders = List.of(order(1, 120.15, 30.28, metric));
         List<DriverCandidate> drivers = List.of(driver(101, 120.15, 30.28, 0));
@@ -260,7 +260,7 @@ class DriverDispatcherTest {
         DriverDispatcher task = new DriverDispatcher();
 
         IdleMetric idle = new IdleMetric();
-        idle.setCapMillis(1000);
+        idle.getParams().setIdleCapMillis(1000);
 
         // 订单起点与两个司机：一个在 0 米，一个约 5.5 公里
         List<DriverMatchJob> orders = List.of(order(1, 120.15, 30.28, idle));

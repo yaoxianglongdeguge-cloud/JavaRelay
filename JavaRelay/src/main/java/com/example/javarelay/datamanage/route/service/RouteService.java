@@ -1,4 +1,4 @@
-package com.example.javarelay.orderstatus.route.service;
+package com.example.javarelay.datamanage.route.service;
 
 import com.example.javarelay.datamanage.route.entity.Route;
 import com.example.javarelay.datamanage.route.mapper.RouteMapper;

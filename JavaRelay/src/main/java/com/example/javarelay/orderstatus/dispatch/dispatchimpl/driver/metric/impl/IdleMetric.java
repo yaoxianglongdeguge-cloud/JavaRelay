@@ -1,7 +1,8 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.metric.impl;
 
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.pojo.DriverCandidate;
+import com.example.javarelay.datamanage.metrics.DriverMetricParams;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.metric.DriverMetric;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.pojo.DriverCandidate;
 import lombok.Data;
 import org.springframework.stereotype.Component;
 
@@ -9,10 +10,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class IdleMetric implements DriverMetric {
 
-    // 空闲超过这个时长按满分算（毫秒）
-    private long capMillis = 600_000L;
+    // 指标字段统一装在这个对象里
+    private DriverMetricParams params = new DriverMetricParams();
 
-    private double weight = 1.0;
+    public IdleMetric() {
+        // 装配自己的系数，覆盖默认值
+        params.setIdleCapMillis(600_000L);
+        params.setIdleWeight(1.0);
+    }
 
     @Override
     public String type() {
@@ -21,7 +26,10 @@ public class IdleMetric implements DriverMetric {
 
     @Override
     public double score(DriverCandidate candidate) {
-        long idle = Math.min(candidate.getIdleMillis(), capMillis);
-        return weight * ((double) idle / capMillis);
+
+        long cap = params.getIdleCapMillis();
+        long idle = Math.min(candidate.getIdleMillis(), cap);
+
+        return params.getIdleWeight() * ((double) idle / cap);
     }
 }

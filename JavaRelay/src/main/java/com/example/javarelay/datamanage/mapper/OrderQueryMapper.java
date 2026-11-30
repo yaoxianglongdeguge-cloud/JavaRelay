@@ -26,6 +26,9 @@ public interface OrderQueryMapper {
     @Select("SELECT * FROM orders WHERE passenger_id = #{passengerId} ORDER BY id DESC LIMIT #{limit}")
     List<Order> selectHistoryByPassenger(@Param("passengerId") Long passengerId, @Param("limit") int limit);
 
+    @Select("SELECT * FROM orders WHERE driver_id = #{driverId} ORDER BY id DESC LIMIT #{limit}")
+    List<Order> selectHistoryByDriver(@Param("driverId") Long driverId, @Param("limit") int limit);
+
     @Select("SELECT * FROM order_detail WHERE order_id = #{orderId}")
     OrderDetail selectDetail(@Param("orderId") Long orderId);
 

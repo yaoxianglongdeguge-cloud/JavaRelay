@@ -19,7 +19,7 @@ import com.example.javarelay.orderstatus.mapper.OrderMapper;
 import com.example.javarelay.orderstatus.pojo.OrderRouteInfo;
 import com.example.javarelay.orderstatus.service.OrderService;
 import com.example.javarelay.datamanage.route.entity.Route;
-import com.example.javarelay.orderstatus.route.service.RouteService;
+import com.example.javarelay.datamanage.route.service.RouteService;
 import com.example.javarelay.userinform.constants.InformTypeEnum;
 import com.example.javarelay.userinform.service.InformService;
 import lombok.extern.slf4j.Slf4j;

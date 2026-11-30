@@ -1,7 +1,8 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.metric.impl;
 
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.pojo.DriverCandidate;
+import com.example.javarelay.datamanage.metrics.DriverMetricParams;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.metric.DriverMetric;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.pojo.DriverCandidate;
 import lombok.Data;
 import org.springframework.stereotype.Component;
 
@@ -9,10 +10,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class DistanceMetric implements DriverMetric {
 
-    // 超过这个距离不参与派单（米）
-    private double maxDistance = 5000;
+    // 指标字段统一装在这个对象里
+    private DriverMetricParams params = new DriverMetricParams();
 
-    private double weight = 1.0;
+    public DistanceMetric() {
+        // 装配自己的系数，覆盖默认值
+        params.setDistanceMaxMeters(5000);
+        params.setDistanceWeight(1.0);
+    }
 
     @Override
     public String type() {
@@ -21,9 +26,12 @@ public class DistanceMetric implements DriverMetric {
 
     @Override
     public double score(DriverCandidate candidate) {
-        if (candidate.getDistance() > maxDistance) {
+
+        double max = params.getDistanceMaxMeters();
+
+        if (candidate.getDistance() > max) {
             return 0;
         }
-        return weight * (1 - candidate.getDistance() / maxDistance);
+        return params.getDistanceWeight() * (1 - candidate.getDistance() / max);
     }
 }
