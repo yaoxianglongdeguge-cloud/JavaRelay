@@ -1,6 +1,6 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.datafinder;
 
-import com.example.javarelay.pojo.DriverIdle;
+import com.example.javarelay.datamanage.dto.DriverIdle;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverCandidate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

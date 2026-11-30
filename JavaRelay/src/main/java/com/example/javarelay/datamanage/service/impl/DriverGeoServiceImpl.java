@@ -1,9 +1,10 @@
 package com.example.javarelay.datamanage.service.impl;
 
+import com.example.javarelay.datamanage.mapper.DriverDestMapper;
 import com.example.javarelay.datamanage.service.DriverGeoService;
 import com.example.javarelay.dto.Result;
 import com.example.javarelay.infra.redis.rediscommon.RedisPefix;
-import com.example.javarelay.pojo.DriverGeo;
+import com.example.javarelay.datamanage.dto.NearbyDriver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Distance;
@@ -35,6 +36,9 @@ public class DriverGeoServiceImpl implements DriverGeoService {
 
     @Autowired
     StringRedisTemplate redisTemplate;
+
+    @Autowired
+    DriverDestMapper driverDestMapper;
 
     @Override
     public Result report(Long driverId, BigDecimal lng, BigDecimal lat) {
@@ -75,49 +79,45 @@ public class DriverGeoServiceImpl implements DriverGeoService {
     }
 
     @Override
-    public Result nearby(BigDecimal lng, BigDecimal lat, double radiusMeters, int limit) {
-
-        List<DriverGeo> list = new ArrayList<>();
+    public List<NearbyDriver> nearby(BigDecimal lng, BigDecimal lat, double radiusMeters, int limit) {
 
         if (lng == null || lat == null || radiusMeters <= 0 || limit <= 0) {
-            return Result.fail("查询参数非法");
+            return List.of();
         }
 
-        try {
-            GeoResults<RedisGeoCommands.GeoLocation<String>> results = redisTemplate.opsForGeo().search(
-                    RedisPefix.DRIVER_GEO,
-                    GeoReference.fromCoordinate(lng.doubleValue(), lat.doubleValue()),
+        // 不吞异常：查不到 GEO 属于基础设施问题，交给调用方记日志，别伪装成"附近没司机"
+        GeoResults<RedisGeoCommands.GeoLocation<String>> results = redisTemplate.opsForGeo().search(
+                RedisPefix.DRIVER_GEO,
+                GeoReference.fromCoordinate(lng.doubleValue(), lat.doubleValue()),
+                new Distance(radiusMeters, Metrics.NEUTRAL),
+                RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs()
+                        .includeDistance()
+                        .sortAscending()
+                        .limit(limit));
 
-                    new Distance(radiusMeters, Metrics.NEUTRAL),
-                    RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs()
-                            .includeDistance()
-                            .sortAscending()
-                            .limit(limit));
+        List<NearbyDriver> list = new ArrayList<>();
 
-            if (results != null) {
-                for (GeoResult<RedisGeoCommands.GeoLocation<String>> result : results) {
+        if (results == null) {
+            return list;
+        }
 
-                    Long driverId = parseLong(result.getContent().getName());
+        for (GeoResult<RedisGeoCommands.GeoLocation<String>> result : results) {
 
-                    if (driverId == null) {
-                        continue;
-                    }
+            Long driverId = parseLong(result.getContent().getName());
 
-                    DriverGeo geo = new DriverGeo();
-                    geo.setDriverId(driverId);
-                    geo.setDistanceMeters(result.getDistance() == null
-                            ? 0D : result.getDistance().getValue());
-
-                    list.add(geo);
-                }
+            if (driverId == null) {
+                continue;
             }
 
-        } catch (Exception e) {
-            log.error("附近司机查询失败 lng={} lat={}", lng, lat, e);
-            return Result.fail("附近司机查询失败");
+            NearbyDriver driver = new NearbyDriver();
+            driver.setDriverId(driverId);
+            driver.setDistanceMeters(result.getDistance() == null
+                    ? 0D : result.getDistance().getValue());
+
+            list.add(driver);
         }
 
-        return Result.success("查询成功", list);
+        return list;
     }
 
     @Override
@@ -168,6 +168,44 @@ public class DriverGeoServiceImpl implements DriverGeoService {
             return null;
         }
         return points.get(0);
+    }
+
+    @Override
+    public Result setDestination(Long driverId, BigDecimal lng, BigDecimal lat) {
+
+        if (driverId == null) {
+            return Result.fail("司机未登录");
+        }
+        if (lng == null || lat == null) {
+            return Result.fail("目的地信息不全");
+        }
+        if (!isValidLng(lng.doubleValue()) || !isValidLat(lat.doubleValue())) {
+            return Result.fail("目的地参数非法");
+        }
+
+        try {
+            driverDestMapper.setDestination(driverId, lng, lat);
+            return Result.success("目的地已设置");
+        } catch (Exception e) {
+            log.error("设置目的地失败 driverId={}", driverId, e);
+            return Result.fail("设置失败");
+        }
+    }
+
+    @Override
+    public Result clearDestination(Long driverId) {
+
+        if (driverId == null) {
+            return Result.fail("司机未登录");
+        }
+
+        try {
+            driverDestMapper.clearDestination(driverId);
+            return Result.success("目的地已清除");
+        } catch (Exception e) {
+            log.error("清除目的地失败 driverId={}", driverId, e);
+            return Result.fail("清除失败");
+        }
     }
 
     private static boolean isValidLng(double lng) {

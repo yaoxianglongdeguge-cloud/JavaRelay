@@ -73,22 +73,18 @@ public class PassengerFinder {
     // 把快照里的一次性信息折算成指标，算完就不留着了
     void complete(DriverMatchJob job, PassengerCandidate candidate) {
 
-        candidate.setTripKm(tripKm(job, candidate));
-        candidate.setRouteSnapshot(null);
-    }
-
-    // 派单阶段路线还没算，distance_km 是空的，只能用起终点直线距离当行程长度
-    private double tripKm(DriverMatchJob job, PassengerCandidate candidate) {
-
         OrderRouteInfo route = parse(candidate.getRouteSnapshot());
 
-        if (route == null || route.getEndLng() == null || route.getEndLat() == null) {
-            return 0;
+        if (route != null && route.getEndLng() != null && route.getEndLat() != null) {
+            candidate.setEndLng(route.getEndLng().doubleValue());
+            candidate.setEndLat(route.getEndLat().doubleValue());
+            // 派单阶段路线还没算，distance_km 是空的，只能用直线距离当行程长度
+            candidate.setTripKm(GeoUtil.getDistance(
+                    job.getStartLng(), job.getStartLat(),
+                    candidate.getEndLng(), candidate.getEndLat()) / 1000.0);
         }
 
-        return GeoUtil.getDistance(
-                job.getStartLng(), job.getStartLat(),
-                route.getEndLng().doubleValue(), route.getEndLat().doubleValue()) / 1000.0;
+        candidate.setRouteSnapshot(null);
     }
 
     private OrderRouteInfo parse(String snapshot) {

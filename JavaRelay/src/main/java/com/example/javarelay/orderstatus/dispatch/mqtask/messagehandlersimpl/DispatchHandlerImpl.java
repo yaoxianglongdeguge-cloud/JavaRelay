@@ -2,7 +2,7 @@ package com.example.javarelay.orderstatus.dispatch.mqtask.messagehandlersimpl;
 
 import com.alibaba.fastjson2.JSON;
 import com.example.javarelay.dto.Result;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.dto.DispatchData;
 import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.DispatchMessage;
 import com.example.javarelay.orderstatus.dispatch.service.DispatchService;

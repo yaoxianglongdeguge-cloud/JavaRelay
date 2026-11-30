@@ -1,4 +1,4 @@
-package com.example.javarelay.pojo;
+package com.example.javarelay.orderstatus.dispatch.dto;
 
 import lombok.Data;
 

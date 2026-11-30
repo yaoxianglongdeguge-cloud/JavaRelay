@@ -1,14 +1,15 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.datafinder;
 
-import com.example.javarelay.pojo.DriverIdle;
+import com.example.javarelay.infra.GeoUtil;
+import com.example.javarelay.datamanage.dto.DriverIdle;
 import com.example.javarelay.data.mapper.DriverMapper;
+import com.example.javarelay.datamanage.constants.DriverDestConstants;
 import com.example.javarelay.datamanage.service.DriverGeoService;
-import com.example.javarelay.dto.Result;
 import com.example.javarelay.infra.redis.rediscommon.RedisPefix;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverCandidate;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchJob;
-import com.example.javarelay.pojo.DriverGeo;
+import com.example.javarelay.datamanage.dto.NearbyDriver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Point;
@@ -89,18 +90,51 @@ public class DriverCandidateFinder {
             candidate.setIdleMillis(idleMillis(driver.getUpdateTime(), now));
             candidate.setScore(driver.getScore() == null ? 0 : driver.getScore());
             candidate.setType(driver.getType() == null ? "default" : driver.getType());
+            fillDestination(candidate, driver, now);
             candidates.add(candidate);
         }
 
         return candidates;
     }
 
+    // 目的地：过期或者已经到地方了，都当成没设，顺路规则就不生效了
+    private void fillDestination(DriverCandidate candidate, DriverIdle driver, long now) {
+
+        if (driver.getDestLng() == null || driver.getDestLat() == null) {
+            return;
+        }
+
+        if (driver.getDestTime() == null) {
+            return;
+        }
+
+        long setAt = driver.getDestTime().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+
+        if (now - setAt > DriverDestConstants.DEST_TTL_MS) {
+            return;
+        }
+
+        double destLng = driver.getDestLng().doubleValue();
+        double destLat = driver.getDestLat().doubleValue();
+
+        // 到了就先当没设（真正的清库由 DriverDestTask 做，避免绑在派单批次上）
+        if (GeoUtil.getDistance(candidate.getLng(), candidate.getLat(), destLng, destLat)
+                <= DriverDestConstants.DEST_ARRIVED_METERS) {
+            return;
+        }
+
+        candidate.setHasDest(true);
+        candidate.setDestLng(destLng);
+        candidate.setDestLat(destLat);
+    }
+
     //一个订单起始位置到一批司机距离
     private List<Long> nearby(DriverMatchJob order) {
 
-        Result result;
+        List<NearbyDriver> list;
+
         try {
-            result = driverGeoService.nearby(
+            list = driverGeoService.nearby(
                     BigDecimal.valueOf(order.getStartLng()),
                     BigDecimal.valueOf(order.getStartLat()),
                     DriverMatchConstants.CANDIDATE_RADIUS_METERS,
@@ -110,16 +144,11 @@ public class DriverCandidateFinder {
             return List.of();
         }
 
-        if (result == null || result.getCode() != 200 || result.getData() == null) {
-            return List.of();
-        }
-
-        List<DriverGeo> list = (List<DriverGeo>) result.getData();
-
         List<Long> ids = new ArrayList<>(list.size());
-        for (DriverGeo geo : list) {
-            if (geo.getDriverId() != null) {
-                ids.add(geo.getDriverId());
+
+        for (NearbyDriver driver : list) {
+            if (driver.getDriverId() != null) {
+                ids.add(driver.getDriverId());
             }
         }
         return ids;

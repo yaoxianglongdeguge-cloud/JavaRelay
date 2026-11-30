@@ -1,4 +1,4 @@
-package com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver;
+package com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver;
 
 public final class DriverMatchConstants {
 
@@ -26,4 +26,7 @@ public final class DriverMatchConstants {
     // 派单落库遇到暂时性失败（司机被占用等）时最多重试几次
     // 每轮重试间隔约等于引擎的 500ms 批处理周期
     public static final int MAX_RETRY = 6;
+
+    // 顺路派单：司机有目的地时，多绕超过这个距离就不派给他
+    public static final double ONWAY_MAX_DETOUR_METERS = 2000;
 }

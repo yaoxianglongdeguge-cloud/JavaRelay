@@ -1,6 +1,6 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.queue;
 
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

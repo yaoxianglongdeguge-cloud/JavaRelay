@@ -2,7 +2,7 @@ package com.example.javarelay.datamanage.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.csp.sentinel.slots.block.BlockException;
-import com.example.javarelay.datamanage.dto.DriverGeoDto;
+import com.example.javarelay.datamanage.dto.DriverLocationRequest;
 import com.example.javarelay.datamanage.service.DriverGeoService;
 import com.example.javarelay.dto.Result;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +29,7 @@ public class DriverGeoController {
 
     @PostMapping("/driver/location")
     public Result report(@RequestAttribute("userId") Long driverId,
-                         @RequestBody DriverGeoDto dto) {
+                         @RequestBody DriverLocationRequest dto) {
 
         if (dto == null) {
             return Result.fail("位置信息不全");
@@ -38,7 +38,25 @@ public class DriverGeoController {
         return driverGeoService.report(driverId, dto.getLng(), dto.getLat());
     }
 
-    public Result locationBlocked(Long driverId, DriverGeoDto dto, BlockException e) {
+    // 顺路派单：司机说"我要去这里"，引擎只派不绕路的单
+    @PostMapping("/driver/destination")
+    public Result destination(@RequestAttribute("userId") Long driverId,
+                              @RequestBody DriverLocationRequest dto) {
+
+        if (dto == null) {
+            return Result.fail("目的地信息不全");
+        }
+
+        return driverGeoService.setDestination(driverId, dto.getLng(), dto.getLat());
+    }
+
+    // 收车或接单后清掉目的地，恢复成普通候选
+    @PostMapping("/driver/destination/clear")
+    public Result clearDestination(@RequestAttribute("userId") Long driverId) {
+        return driverGeoService.clearDestination(driverId);
+    }
+
+    public Result locationBlocked(Long driverId, DriverLocationRequest dto, BlockException e) {
         return Result.tooManyRequests("上报太频繁，请稍后再试");
     }
 }

@@ -5,7 +5,7 @@ import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.dataf
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.queue.DriverMatchQueue;
 import com.example.javarelay.orderstatus.dispatch.dto.DispatchData;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.dipatcher.matcher.DriverMatcher;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverCandidate;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchJob;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchResult;
@@ -102,6 +102,9 @@ public class DriverDispatcher {
         List<DriverMatchResult> results = driverMatcher.match(alive, candidates, weights);
 
         if (results.isEmpty()) {
+            // 有候选但一条边都配不上：通常是权值全被置零（超距/拒绝/不顺路）
+            log.info("本批 {} 单 × {} 司机但无可行配对，权值全为 0 的订单 {} 单",
+                    alive.size(), candidates.size(), noCandidateRows(weights));
             requeueAll(alive);
             return;
         }
@@ -289,12 +292,48 @@ public class DriverDispatcher {
             return 0;
         }
 
+        // 顺路约束：司机设了目的地，就只派不绕路的单
+        if (driver.isHasDest() && !onTheWay(order, driver, distance)) {
+            return 0;
+        }
+
         // 指标缺失也不能把派单打挂，退化成一视同仁
         if (metric == null) {
             return 1.0;
         }
 
         return Math.max(0, metric.score(probe));
+    }
+
+    // 顺路判定：接这单要多绕多少。
+    // 必须算完整路径：司机位置 A → 乘客起点 B → 乘客终点 C → 司机目的地 D。
+    // 只算 A→B→D 会把"起点顺路但终点反方向"的单误判成顺路。
+    boolean onTheWay(DriverMatchJob order, DriverCandidate driver, double toPickup) {
+
+        if (!driver.isHasDest()) {
+            return true;
+        }
+
+        PassengerCandidate passenger = order.getPassenger();
+
+        // 拿不到乘客终点就没法算完整路径，不拦单（宁可不筛，也不要误杀）
+        if (passenger == null) {
+            return true;
+        }
+
+        double pickupToDrop = passenger.getTripKm() * 1000.0;
+
+        double dropToDest = GeoUtil.getDistance(
+                passenger.getEndLng(), passenger.getEndLat(),
+                driver.getDestLng(), driver.getDestLat());
+
+        double driverToDest = GeoUtil.getDistance(
+                driver.getLng(), driver.getLat(), driver.getDestLng(), driver.getDestLat());
+
+        // 不接单只需走 driverToDest；接了要走 toPickup + pickupToDrop + dropToDest
+        double detour = toPickup + pickupToDrop + dropToDest - driverToDest;
+
+        return detour <= DriverMatchConstants.ONWAY_MAX_DETOUR_METERS;
     }
 
     // 司机对这批乘客的偏好分，由司机自己选的 type 决定

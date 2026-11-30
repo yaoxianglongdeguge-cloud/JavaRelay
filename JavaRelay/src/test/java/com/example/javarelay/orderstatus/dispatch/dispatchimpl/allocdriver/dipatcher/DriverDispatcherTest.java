@@ -1,5 +1,6 @@
 package com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.dipatcher;
 
+import com.example.javarelay.infra.GeoUtil;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.metric.judgedriver.impl.DistanceMetric;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.metric.judgedriver.impl.IdleMetric;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.metric.judgedriver.impl.ScoreMetric;
@@ -7,7 +8,8 @@ import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.metri
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverCandidate;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchJob;
 import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.DriverMatchResult;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.DriverMatchConstants;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.PassengerCandidate;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.DriverMatchConstants;
 import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.DispatchMessage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -267,5 +269,126 @@ class DriverDispatcherTest {
 
         assertTrue(w[0][0] > 0);
         assertEquals(0.0, w[0][1], 1e-9);
+    }
+
+    private static DriverCandidate withDest(long driverId, double lng, double lat,
+                                           double destLng, double destLat) {
+
+        DriverCandidate c = driver(driverId, lng, lat, 0);
+        c.setHasDest(true);
+        c.setDestLng(destLng);
+        c.setDestLat(destLat);
+        return c;
+    }
+
+    // 带完整行程的订单：顺路判定要算"接客→送达→去自己目的地"的完整路径
+    private static DriverMatchJob orderWithTrip(long orderId, double startLng, double startLat,
+                                                double endLng, double endLat) {
+
+        DriverMatchJob job = order(orderId, startLng, startLat, "default");
+
+        PassengerCandidate p = new PassengerCandidate();
+        p.setOrderId(orderId);
+        p.setEndLng(endLng);
+        p.setEndLat(endLat);
+        p.setTripKm(GeoUtil.getDistance(startLng, startLat, endLng, endLat) / 1000.0);
+        job.setPassenger(p);
+
+        return job;
+    }
+
+    // 司机在 (120.15,30.28)，目的地往东 (120.20,30.28)，无目的地时这条规则跳过
+    private static DriverCandidate driverWithDest() {
+        return withDest(101, 120.15, 30.28, 120.20, 30.28);
+    }
+
+    @Test
+    @DisplayName("顺路：乘客起终点都在去目的地的路上")
+    void onTheWayKeepsEdge() {
+
+        DriverDispatcher task = newDriver();
+
+        // 起 120.17 → 终 120.19，都在 120.15 → 120.20 之间
+        List<DriverMatchJob> orders = List.of(orderWithTrip(1, 120.17, 30.28, 120.19, 30.28));
+        List<DriverCandidate> drivers = List.of(driverWithDest());
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertTrue(w[0][0] > 0, "顺路单应该能派出去");
+    }
+
+    @Test
+    @DisplayName("不顺路：乘客起点就在反方向")
+    void detourZeroesEdge() {
+
+        DriverDispatcher task = newDriver();
+
+        // 起 120.10（西）→ 终 120.05（更西），司机却要去 120.20
+        List<DriverMatchJob> orders = List.of(orderWithTrip(1, 120.10, 30.28, 120.05, 30.28));
+        List<DriverCandidate> drivers = List.of(driverWithDest());
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertEquals(0.0, w[0][0], 1e-9, "绕路太多不该派");
+    }
+
+    @Test
+    @DisplayName("不顺路：起点顺路但乘客终点反方向（只看起点会误判）")
+    void passengerStartOnWayButTripOpposite() {
+
+        DriverDispatcher task = newDriver();
+
+        // 起 120.17 正好在司机路上，但乘客要去 120.10（反方向 6 公里）
+        // 只算 A→B→D 会得到 0，算完整路径 A→B→C→D 才看得出绕了 12 公里
+        List<DriverMatchJob> orders = List.of(orderWithTrip(1, 120.17, 30.28, 120.10, 30.28));
+        List<DriverCandidate> drivers = List.of(driverWithDest());
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertEquals(0.0, w[0][0], 1e-9, "乘客终点在反方向，不能算顺路");
+    }
+
+    @Test
+    @DisplayName("没设目的地的司机不受顺路规则影响")
+    void noDestinationSkipsRule() {
+
+        DriverDispatcher task = newDriver();
+
+        // 同样是反方向乘客，但司机没设目的地
+        List<DriverMatchJob> orders = List.of(orderWithTrip(1, 120.10, 30.28, 120.05, 30.28));
+        List<DriverCandidate> drivers = List.of(driver(101, 120.15, 30.28, 0));
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertTrue(w[0][0] > 0, "空闲司机没有目的地，这条规则跳过");
+    }
+
+    @Test
+    @DisplayName("顺路：乘客终点就在司机目的地旁边")
+    void passengerNearDestination() {
+
+        DriverDispatcher task = newDriver();
+
+        List<DriverMatchJob> orders = List.of(orderWithTrip(1, 120.199, 30.2801, 120.201, 30.28));
+        List<DriverCandidate> drivers = List.of(driverWithDest());
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertTrue(w[0][0] > 0, "乘客终点就在目的地旁，绕路很小");
+    }
+
+    @Test
+    @DisplayName("乘客数据缺失时不拦单（宁可不筛也不误杀）")
+    void missingPassengerDoesNotBlock() {
+
+        DriverDispatcher task = newDriver();
+
+        // order() 不带 PassengerCandidate
+        List<DriverMatchJob> orders = List.of(order(1, 120.10, 30.28, "default"));
+        List<DriverCandidate> drivers = List.of(driverWithDest());
+
+        double[][] w = task.weights(orders, drivers);
+
+        assertTrue(w[0][0] > 0, "算不出完整路径就不做顺路筛选");
     }
 }
