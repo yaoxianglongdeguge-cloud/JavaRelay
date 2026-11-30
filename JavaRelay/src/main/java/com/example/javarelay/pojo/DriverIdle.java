@@ -12,4 +12,7 @@ public class DriverIdle {
     private LocalDateTime updateTime;
 
     private Double score;
+
+    // 司机选的乘客指标类型
+    private String type;
 }

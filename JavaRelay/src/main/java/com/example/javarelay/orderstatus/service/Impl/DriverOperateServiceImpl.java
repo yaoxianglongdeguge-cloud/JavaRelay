@@ -15,7 +15,7 @@ import com.example.javarelay.orderstatus.service.OrderService;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
 import com.example.javarelay.orderstatus.price.service.PriceService;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.dipatcher.DriverDispatcher;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.dipatcher.DriverDispatcher;
 import com.example.javarelay.orderstatus.dispatch.record.DispatchRecordEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;

@@ -42,4 +42,10 @@ public class ProfileView {
     private Integer workStatus;
 
     private String workStatusName;
+
+    // 司机选的乘客指标类型：default / trip / score
+    private String preferType;
+
+    // 可选的乘客指标，前端直接拿来渲染下拉
+    private java.util.List<String> preferTypeOptions;
 }

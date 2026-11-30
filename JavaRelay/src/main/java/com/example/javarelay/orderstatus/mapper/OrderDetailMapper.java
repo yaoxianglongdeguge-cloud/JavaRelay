@@ -1,6 +1,7 @@
 package com.example.javarelay.orderstatus.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.pojo.PassengerCandidate;
 import com.example.javarelay.orderstatus.entity.OrderDetail;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -8,6 +9,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface OrderDetailMapper extends BaseMapper<OrderDetail> {
 
@@ -39,4 +41,15 @@ public interface OrderDetailMapper extends BaseMapper<OrderDetail> {
 
     @Select("SELECT * FROM order_detail WHERE order_id = #{orderId}")
     OrderDetail selectByOrderId(@Param("orderId") Long orderId);
+
+    // 派单引擎批量取乘客侧指标：一次 IN 查完，避免逐单查
+    @Select("<script>SELECT o.id AS orderId, o.passenger_id AS passengerId, " +
+            "d.route_snapshot AS routeSnapshot, IFNULL(p.score, 5.0) AS score " +
+            "FROM orders o " +
+            "JOIN order_detail d ON d.order_id = o.id " +
+            "LEFT JOIN passengers p ON p.passenger_id = o.passenger_id " +
+            "WHERE o.id IN " +
+            "<foreach collection='orderIds' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    List<PassengerCandidate> selectPassengerCandidates(@Param("orderIds") List<Long> orderIds);
 }

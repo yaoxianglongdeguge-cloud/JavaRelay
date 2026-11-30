@@ -37,4 +37,8 @@ public interface ProfileMapper {
 
     @Update("UPDATE driver_detail SET nickname = #{nickname} WHERE driver_id = #{driverId}")
     int updateDriverNickname(@Param("driverId") Long driverId, @Param("nickname") String nickname);
+
+    // 司机偏好哪种乘客指标
+    @Update("UPDATE drivers SET `type` = #{type} WHERE id = #{driverId}")
+    int updateDriverType(@Param("driverId") Long driverId, @Param("type") String type);
 }

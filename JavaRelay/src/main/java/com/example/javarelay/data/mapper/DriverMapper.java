@@ -26,7 +26,7 @@ public interface DriverMapper extends BaseMapper<Driver> {
     public List<DriverRedis> getDriverRedis(@Param("nextScan") int nextScan,@Param("num") int num);
 
     @Select("<script>" +
-            "SELECT d.id AS driverId, d.update_time AS updateTime, dd.score AS score " +
+            "SELECT d.id AS driverId, d.update_time AS updateTime, dd.score AS score, d.`type` AS `type` " +
             "FROM drivers d LEFT JOIN driver_detail dd ON dd.driver_id = d.id " +
             "WHERE d.status = 0 AND d.id IN " +
             "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +

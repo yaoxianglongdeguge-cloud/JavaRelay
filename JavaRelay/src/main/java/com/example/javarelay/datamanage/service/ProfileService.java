@@ -13,4 +13,10 @@ public interface ProfileService {
     boolean updatePassengerNickname(Long passengerId, String nickname);
 
     boolean updateDriverNickname(Long driverId, String nickname);
+
+    // 司机选乘客指标类型，非法取值直接拒绝
+    boolean updateDriverPreferType(Long driverId, String type);
+
+    // 可选项，供前端渲染
+    java.util.List<String> preferTypes();
 }

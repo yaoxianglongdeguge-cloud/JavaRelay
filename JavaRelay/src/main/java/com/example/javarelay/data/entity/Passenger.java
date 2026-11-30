@@ -16,6 +16,8 @@ public class Passenger {
     @ToString.Exclude
     private String phone;
     private String nickname;
+    // 乘客评分，司机侧指标会用到
+    private Double score;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 }

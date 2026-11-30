@@ -70,4 +70,20 @@ public class ProfileController {
         }
         return Result.success("已保存", null);
     }
+
+    // 司机选乘客指标类型，写 drivers.type
+    @PostMapping("/driver/prefer-type")
+    public Result updateDriverPreferType(@RequestAttribute("userId") Long driverId,
+                                         @RequestBody Map<String, String> body) {
+
+        String type = body == null ? null : body.get("type");
+
+        if (type == null || type.trim().isEmpty()) {
+            return Result.fail("类型不能为空");
+        }
+        if (!profileService.updateDriverPreferType(driverId, type.trim())) {
+            return Result.fail("不支持的类型: " + type.trim());
+        }
+        return Result.success("已保存", profileService.preferTypes());
+    }
 }

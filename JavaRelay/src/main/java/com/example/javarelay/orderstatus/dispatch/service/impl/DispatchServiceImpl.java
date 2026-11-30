@@ -7,7 +7,7 @@ import com.example.javarelay.infra.GeoUtil;
 import com.example.javarelay.infra.redis.RedisUtil;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderOperatorEnum;
 import com.example.javarelay.orderstatus.constants.statusenum.OrderStatusEnum;
-import com.example.javarelay.orderstatus.dispatch.dispatchimpl.driver.mqtask.messagecells.DriverMatchMessage;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.mqtask.messagecells.DriverMatchMessage;
 import com.example.javarelay.orderstatus.dispatch.dto.DispatchData;
 import com.example.javarelay.orderstatus.dispatch.mqtask.messagecells.DispatchMessage;
 import com.example.javarelay.orderstatus.dispatch.service.DispatchService;

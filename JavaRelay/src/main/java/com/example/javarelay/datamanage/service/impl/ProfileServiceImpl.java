@@ -6,10 +6,12 @@ import com.example.javarelay.data.entity.Passenger;
 import com.example.javarelay.datamanage.dto.ProfileView;
 import com.example.javarelay.datamanage.mapper.ProfileMapper;
 import com.example.javarelay.datamanage.service.ProfileService;
+import com.example.javarelay.orderstatus.dispatch.dispatchimpl.allocdriver.metric.judgepassenger.PassengerMetric;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class ProfileServiceImpl implements ProfileService {
@@ -21,6 +23,10 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Autowired
     ProfileMapper profileMapper;
+
+    // 可选类型直接由指标实现类决定，新增一个指标就自动出现在这里
+    @Autowired
+    List<PassengerMetric> passengerMetrics;
 
     @Override
     public ProfileView passengerProfile(Long passengerId) {
@@ -64,8 +70,24 @@ public class ProfileServiceImpl implements ProfileService {
             view.setWorkStatusName(workStatusName(driver.getStatus()));
             // status != 0 表示正在接单/有进行中订单
             view.setHasActiveOrder(driver.getStatus() != null && driver.getStatus() != 0);
+            view.setPreferType(driver.getType());
         }
+        view.setPreferTypeOptions(preferTypes());
         return view;
+    }
+
+    @Override
+    public boolean updateDriverPreferType(Long driverId, String type) {
+
+        if (type == null || !preferTypes().contains(type)) {
+            return false;
+        }
+        return profileMapper.updateDriverType(driverId, type) > 0;
+    }
+
+    @Override
+    public List<String> preferTypes() {
+        return passengerMetrics.stream().map(PassengerMetric::type).toList();
     }
 
     @Override

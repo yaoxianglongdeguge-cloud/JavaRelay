@@ -15,6 +15,9 @@ public class Driver {
     // 0空闲, 1接单中
     private Integer status;
 
+    // 司机选的乘客指标类型，决定司机侧权值怎么算
+    private String type;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
