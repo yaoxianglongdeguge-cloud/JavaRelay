@@ -1,5 +1,6 @@
 package com.example.javarelay.datamanage.mapper;
 
+import com.example.javarelay.datamanage.constants.RatingScore;
 import com.example.javarelay.datamanage.dto.RatingAggRow;
 import com.example.javarelay.datamanage.entity.OrderRating;
 import org.apache.ibatis.annotations.Insert;
@@ -29,9 +30,10 @@ public interface RatingMapper {
 
     // ==================== 聚合：乘客评司机 ====================
 
-    // 综合分 <= 3 算差评。四个维度各 1-5，和 <= 12 等价于平均 <= 3，用整数比较避免浮点
+    // 差评判定：四维打分求和 <= BAD_SUM_LIMIT（等价于平均 <= 3），阈值只有一处定义
     @Select("SELECT target_id AS targetId, COUNT(*) AS total, " +
-            "SUM(CASE WHEN (p_clean + p_smooth + p_polite + p_route) <= 12 THEN 1 ELSE 0 END) AS bad, " +
+            "SUM(CASE WHEN (p_clean + p_smooth + p_polite + p_route) <= " +
+            RatingScore.BAD_SUM_LIMIT + " THEN 1 ELSE 0 END) AS bad, " +
             "AVG(p_clean) AS avg1, AVG(p_smooth) AS avg2, AVG(p_polite) AS avg3, AVG(p_route) AS avg4 " +
             "FROM order_rating " +
             "WHERE rater_type = 'PASSENGER' AND create_time > DATE_SUB(NOW(), INTERVAL #{days} DAY) " +
@@ -41,7 +43,8 @@ public interface RatingMapper {
     // ==================== 聚合：司机评乘客 ====================
 
     @Select("SELECT target_id AS targetId, COUNT(*) AS total, " +
-            "SUM(CASE WHEN (d_punctual + d_comm + d_pickup + d_stable) <= 12 THEN 1 ELSE 0 END) AS bad, " +
+            "SUM(CASE WHEN (d_punctual + d_comm + d_pickup + d_stable) <= " +
+            RatingScore.BAD_SUM_LIMIT + " THEN 1 ELSE 0 END) AS bad, " +
             "AVG(d_punctual) AS avg1, AVG(d_comm) AS avg2, AVG(d_pickup) AS avg3, AVG(d_stable) AS avg4 " +
             "FROM order_rating " +
             "WHERE rater_type = 'DRIVER' AND create_time > DATE_SUB(NOW(), INTERVAL #{days} DAY) " +

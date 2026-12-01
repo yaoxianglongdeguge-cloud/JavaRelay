@@ -16,8 +16,9 @@ public final class RatingScore {
     // 分数上限，与 driver_detail.score / passengers.score 的量纲一致
     private static final double MAX_SCORE = 5.0;
 
-    // 3 星及以下算差评
-    public static final int BAD_STAR_LIMIT = 3;
+    // 差评判定：四个维度的打分求和 <= 12，等价于"四维平均 <= 3"
+    // 用整数求和比较而不是算平均，避免浮点误差；SQL 里直接引用这个常量，口径只有一处
+    public static final int BAD_SUM_LIMIT = 12;
 
     // 统计窗口：最近 30 天
     public static final int WINDOW_DAYS = 30;
