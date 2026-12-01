@@ -38,7 +38,6 @@ public class RatingAggregateTask {
         }
 
         try {
-
             LocalDateTime runAt = LocalDateTime.now().withNano(0);
 
             int drivers = aggregateDrivers(runAt);
