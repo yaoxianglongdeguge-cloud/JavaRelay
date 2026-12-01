@@ -11,5 +11,8 @@ public class RedisPefix {
     public static final long STUCK_ORDERLEADER_TTL = 40L;
     public static final String DRIVER_PATROL_LOCK_KEY = "lock:task:driver-patrol";
     public static final long DRIVER_PATROL_LEADER_TTL = 2L;
+    public static final String RATING_AGG_LOCK_KEY = "lock:task:rating-agg";
+    public static final long RATING_AGG_LEADER_TTL = 300L;
+
     public static final String WEBSOCKET_CHANNEL = "ws:push";
 }

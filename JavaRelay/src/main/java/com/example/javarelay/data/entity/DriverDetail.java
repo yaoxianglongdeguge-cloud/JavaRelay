@@ -24,6 +24,15 @@ public class DriverDetail {
 
     private Double score;
 
+    // 评价汇总：由 RatingAggregateTask 每 24 小时算一次
+    private Integer ratingCount;
+    private Integer ratingBad;
+    private java.math.BigDecimal avgClean;
+    private java.math.BigDecimal avgSmooth;
+    private java.math.BigDecimal avgPolite;
+    private java.math.BigDecimal avgRoute;
+    private LocalDateTime ratingTime;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 }
